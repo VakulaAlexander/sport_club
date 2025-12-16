@@ -1,0 +1,853 @@
+{% extends 'main/template_pages.html' %}
+{% load static %}
+
+{% block title %}Force Fight Club - Абонементы{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Уникальные стили для страницы абонементов */
+    .hero.abonements-hero {
+        height: 60vh;
+        background: linear-gradient(#1a1a1a 0%, #777777 50%, #878787 100%),
+                    url('{% static "main/img/abonements-banner.jpg" %}') center/cover no-repeat;
+    }
+
+    .abonements-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    .abonement-card {
+        animation: fadeInUp 0.5s ease-out;
+        animation-fill-mode: both;
+    }
+
+    .abonement-card:nth-child(1) { animation-delay: 0.1s; }
+    .abonement-card:nth-child(2) { animation-delay: 0.2s; }
+    .abonement-card:nth-child(3) { animation-delay: 0.3s; }
+    .abonement-card:nth-child(4) { animation-delay: 0.4s; }
+    .abonement-card:nth-child(5) { animation-delay: 0.5s; }
+    .abonement-card:nth-child(6) { animation-delay: 0.6s; }
+
+    /* Стили для статуса абонемента */
+    .status-active {
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .status-inactive {
+        color: #6c757d;
+        font-weight: bold;
+    }
+
+    .status-available {
+        color: #17a2b8;
+        font-weight: bold;
+    }
+
+    /* Стиль для цены */
+    .price-tag {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 1.2rem;
+        display: inline-block;
+        margin-top: 0.5rem;
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+    }
+
+    /* Бейдж для свободных абонементов */
+    .free-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        z-index: 1;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Стили для деталей абонемента */
+    .abonement-duration {
+        background: linear-gradient(135deg, #6c757d, #495057);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 5px;
+        font-size: 0.9rem;
+        display: inline-block;
+        margin-left: 0.5rem;
+    }
+
+    /* Модальное окно оплаты - СТИЛЬ В СООТВЕТСТВИИ С САЙТОМ */
+    .payment-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+    }
+
+    .payment-modal-content {
+        background: linear-gradient(135deg, #2c3e50, #34495e);
+        margin: 5% auto;
+        padding: 30px;
+        border-radius: 15px;
+        width: 80%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        border: 1px solid #4a6572;
+        animation: modalFadeIn 0.3s;
+        color: #ecf0f1;
+    }
+
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(-50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .payment-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .payment-modal-header h3 {
+        margin: 0;
+        color: #3498db;
+        font-size: 1.8rem;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .close-modal {
+        background: #e74c3c;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    .close-modal:hover {
+        background: #c0392b;
+        transform: scale(1.1);
+    }
+
+    .payment-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #bdc3c7;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .form-group input {
+        padding: 14px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid #4a6572;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: all 0.3s;
+        color: #ecf0f1;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .form-group input::placeholder {
+        color: #95a5a6;
+    }
+
+    .card-details-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 2px solid #4a6572;
+    }
+
+    .btn {
+        padding: 14px 28px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        color: white;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .btn-cancel:hover {
+        background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        color: white;
+        box-shadow: 0 4px 6px rgba(46, 204, 113, 0.3);
+    }
+
+    .btn-submit:hover {
+        background: linear-gradient(135deg, #27ae60, #219653);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(46, 204, 113, 0.4);
+    }
+
+    .payment-loading {
+        display: none;
+        text-align: center;
+        padding: 30px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+
+    .payment-loading i {
+        font-size: 32px;
+        color: #3498db;
+        margin-bottom: 15px;
+    }
+
+    .payment-loading p {
+        color: #ecf0f1;
+        font-size: 1.1rem;
+    }
+
+    .payment-success {
+        display: none;
+        text-align: center;
+        padding: 30px;
+        background: rgba(46, 204, 113, 0.1);
+        border-radius: 10px;
+        margin: 20px 0;
+        border: 2px solid #27ae60;
+    }
+
+    .payment-success i {
+        font-size: 48px;
+        color: #2ecc71;
+        margin-bottom: 20px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .payment-success h3 {
+        color: #2ecc71;
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+    }
+
+    .payment-success p {
+        color: #ecf0f1;
+        margin-bottom: 10px;
+    }
+
+    .payment-success strong {
+        color: #2ecc71;
+        font-size: 1.2rem;
+    }
+
+    .payment-error {
+        color: #e74c3c;
+        font-size: 14px;
+        margin-top: 5px;
+        display: none;
+        font-weight: 500;
+    }
+
+    #paymentInfo {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        border-left: 4px solid #3498db;
+    }
+
+    #paymentInfo p {
+        margin: 10px 0;
+        color: #ecf0f1;
+        font-size: 1rem;
+    }
+
+    #paymentInfo strong {
+        color: #3498db;
+        font-weight: 600;
+    }
+
+    #paymentInfo span {
+        color: #f1c40f;
+        font-weight: 500;
+    }
+
+    /* Стили для полей ввода */
+    .form-group input {
+        background: rgba(255, 255, 255, 0.08);
+        border: 2px solid #5d6d7e;
+        color: #ecf0f1;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    /* Медиа-запросы */
+    @media (max-width: 768px) {
+        .abonements-container {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .payment-modal-content {
+            margin: 10% auto;
+            width: 90%;
+            padding: 20px;
+        }
+
+        .card-details-row {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-modal-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .abonements-container {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-modal-content {
+            margin: 15% auto;
+            width: 95%;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero_section %}
+<section class="hero abonements-hero">
+    <div class="hero-content">
+        <h1>АБОНЕМЕНТЫ</h1>
+        <p>Выберите подходящий абонемент для тренировок</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_title %}
+<h2>Доступные абонементы</h2>
+{% endblock %}
+
+{% block page_description %}
+<p>В Force Fight Club мы предлагаем различные абонементы для занятий в группах. Выберите подходящий вариант и начните свой путь в мире единоборств. Свободные абонементы (без привязки к клиенту) можно приобрести напрямую.</p>
+{% endblock %}
+
+{% block results_counter %}
+{% if abonements %}
+    <div class="results-counter">
+        <i class="fas fa-ticket-alt"></i> Найдено абонементов: {{ abonements|length }}
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block search_button_text %}Найти абонемент{% endblock %}
+
+{% block filter_tags %}
+{% with request.GET as params %}
+    {% if params.search or params.group or params.pricelist %}
+        <div class="filter-tags">
+            {% if params.search %}
+                <div class="filter-tag">
+                    <i class="fas fa-search"></i> Поиск: "{{ params.search }}"
+                    <a href="?{% if params.group %}group={{ params.group }}{% endif %}{% if params.pricelist %}{% if params.group %}&{% endif %}pricelist={{ params.pricelist }}{% endif %}"
+                       class="remove" title="Убрать фильтр">×</a>
+                </div>
+            {% endif %}
+            {% if params.group %}
+                <div class="filter-tag">
+                    <i class="fas fa-users"></i> Группа: выбран
+                    <a href="?{% if params.search %}search={{ params.search }}{% endif %}{% if params.pricelist %}{% if params.search %}&{% endif %}pricelist={{ params.pricelist }}{% endif %}"
+                       class="remove" title="Убрать фильтр">×</a>
+                </div>
+            {% endif %}
+            {% if params.pricelist %}
+                <div class="filter-tag">
+                    <i class="fas fa-tags"></i> Тип абонемента: выбран
+                    <a href="?{% if params.search %}search={{ params.search }}{% endif %}{% if params.group %}{% if params.search %}&{% endif %}group={{ params.group }}{% endif %}"
+                       class="remove" title="Убрать фильтр">×</a>
+                </div>
+            {% endif %}
+            {% if params.search or params.group or params.pricelist %}
+                <div class="filter-tag">
+                    <a href="{% url 'abonements' %}" style="color: white; text-decoration: none;">
+                        <i class="fas fa-times"></i> Сбросить все
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block cards_container %}
+<div class="cards-container abonements-container">
+    {% for ab in abonements %}
+        {% with group_info=ab.get_group_info %}
+        <div class="card abonement-card">
+            <!-- Бейдж для свободных абонементов -->
+            {% if not ab.idClient %}
+                <div class="free-badge">
+                    <i class="fas fa-bolt"></i> Свободен
+                </div>
+            {% endif %}
+
+            <div class="card-header">
+                <h3>{{ ab.get_pricelist_name }}</h3>
+                <p><i class="fas fa-users"></i> Группа: {{ ab.idGroup.groupName }}</p>
+
+                <!-- Показываем статус активности только если есть клиент -->
+                {% if ab.idClient %}
+                    <p>
+                        {% if ab.is_active %}
+                            <span class="status-active"><i class="fas fa-check-circle"></i> Активен</span>
+                        {% else %}
+                            <span class="status-inactive"><i class="fas fa-times-circle"></i> Не активен</span>
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <p><span class="status-available"><i class="fas fa-shopping-cart"></i> Доступен для покупки</span></p>
+                {% endif %}
+            </div>
+
+            <div class="card-info">
+                <div class="card-details">
+                    <!-- Информация о группе -->
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-user-tie"></i> Тренер:</span>
+                        <span class="detail-value">{{ group_info.trainer }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-dumbbell"></i> Вид спорта:</span>
+                        <span class="detail-value">{{ group_info.sport }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-calendar-alt"></i> Расписание:</span>
+                        <span class="detail-value">{{ group_info.schedule }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-building"></i> Зал:</span>
+                        <span class="detail-value">{{ group_info.gym }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-users"></i> Уровень группы:</span>
+                        <span class="detail-value">{{ ab.idGroup.idGroupLevel }}</span>
+                    </div>
+
+                    <!-- Информация о тарифном плане -->
+                    {% if ab.idPricelist.Price %}
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-info-circle"></i> Цена:</span>
+                        <span class="detail-value" style="font-size: 0.9rem; color: #555;">
+                            {{ ab.idPricelist.Price }} Рублей
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Длительность абонемента (если есть в модели Pricelist) -->
+                    {% if ab.idPricelist.idDuration.duration %}
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-clock"></i> Срок действия:</span>
+                        <span class="detail-value">
+                            {{ ab.idPricelist.idDuration.duration }}
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Цена абонемента (если есть в модели Pricelist) -->
+                    {% if ab.idPricelist.price %}
+                    <div class="detail-item" style="border: none; padding-top: 1rem;">
+                        <div style="text-align: center;">
+                            <div class="price-tag">
+                                <i class="fas fa-tag"></i> {{ ab.idPricelist.price }} ₽
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Кнопка действий (для свободных абонементов) -->
+            {% if not ab.idClient %}
+            <div style="padding: 1rem; border-top: 1px solid #eaeaea; background: #f8f9fa;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.85rem; color: #666;">
+                        <i class="fas fa-info-circle"></i> Абонемент свободен
+                    </span>
+                    <button class="search-btn buy-btn"
+                            data-abonement-id="{{ ab.id }}"
+                            data-abonement-name="{{ ab.get_pricelist_name }}"
+                            data-group-name="{{ ab.idGroup.groupName }}"
+                            data-price="{{ ab.idPricelist.price }}"
+                            style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                        <i class="fas fa-shopping-cart"></i> Приобрести
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endwith %}
+    {% empty %}
+        <div class="empty-results">
+            <i class="fas fa-ticket-alt fa-3x"></i>
+            <p>По вашему запросу абонементы не найдены</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">Попробуйте изменить параметры фильтра</p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Модальное окно оплаты -->
+<div id="paymentModal" class="payment-modal">
+    <div class="payment-modal-content">
+        <div class="payment-modal-header">
+            <h3>Оплата абонемента</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+
+        <form id="paymentForm" class="payment-form">
+            <input type="hidden" id="abonementId" name="abonementId">
+
+            <div class="form-group">
+                <label for="cardNumber">Номер карты</label>
+                <input type="text" id="cardNumber" name="cardNumber"
+                       placeholder="0000 0000 0000 0000" maxlength="19">
+                <div class="payment-error" id="cardNumberError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="cardHolder">Имя владельца карты</label>
+                <input type="text" id="cardHolder" name="cardHolder"
+                       placeholder="IVAN IVANOV">
+                <div class="payment-error" id="cardHolderError"></div>
+            </div>
+
+            <div class="card-details-row">
+                <div class="form-group">
+                    <label for="expiryDate">Срок действия (ММ/ГГ)</label>
+                    <input type="text" id="expiryDate" name="expiryDate"
+                           placeholder="12/25" maxlength="5">
+                    <div class="payment-error" id="expiryDateError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cvv">CVV код</label>
+                    <input type="text" id="cvv" name="cvv"
+                           placeholder="123" maxlength="3">
+                    <div class="payment-error" id="cvvError"></div>
+                </div>
+            </div>
+
+            <div id="paymentInfo">
+                <p><strong>Абонемент:</strong> <span id="modalAbonementName"></span></p>
+                <p><strong>Группа:</strong> <span id="modalGroupName"></span></p>
+                <p><strong>Сумма к оплате:</strong> <span id="modalPrice"></span> ₽</p>
+            </div>
+
+            <div id="paymentLoading" class="payment-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Обработка платежа...</p>
+            </div>
+
+            <div id="paymentSuccess" class="payment-success">
+                <i class="fas fa-check-circle"></i>
+                <h3>Оплата прошла успешно!</h3>
+                <p>Абонемент активирован и привязан к вашему аккаунту.</p>
+                <p>Номер чека: <strong id="receiptNumber"></strong></p>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel">Отмена</button>
+                <button type="submit" class="btn btn-submit">Оплатить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Элементы модального окна
+        const paymentModal = document.getElementById('paymentModal');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const cancelBtn = document.querySelector('.btn-cancel');
+        const paymentForm = document.getElementById('paymentForm');
+        const paymentLoading = document.getElementById('paymentLoading');
+        const paymentSuccess = document.getElementById('paymentSuccess');
+        const paymentInfo = document.getElementById('paymentInfo');
+
+        // Данные текущего абонемента
+        let currentAbonement = null;
+
+        // Обработчики кнопок "Приобрести"
+        document.querySelectorAll('.buy-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                currentAbonement = {
+                    id: this.getAttribute('data-abonement-id'),
+                    name: this.getAttribute('data-abonement-name'),
+                    group: this.getAttribute('data-group-name'),
+                    price: this.getAttribute('data-price')
+                };
+
+                // Заполняем информацию в модальном окне
+                document.getElementById('abonementId').value = currentAbonement.id;
+                document.getElementById('modalAbonementName').textContent = currentAbonement.name;
+                document.getElementById('modalGroupName').textContent = currentAbonement.group;
+                document.getElementById('modalPrice').textContent = currentAbonement.price;
+
+                // Показываем модальное окно
+                paymentModal.style.display = 'block';
+                paymentInfo.style.display = 'block';
+                paymentLoading.style.display = 'none';
+                paymentSuccess.style.display = 'none';
+
+                // Сбрасываем форму
+                paymentForm.reset();
+                document.querySelectorAll('.payment-error').forEach(el => {
+                    el.style.display = 'none';
+                });
+
+                // Блокируем прокрутку страницы
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        // Закрытие модального окна
+        function closeModal() {
+            paymentModal.style.display = 'none';
+            currentAbonement = null;
+            // Разблокируем прокрутку страницы
+            document.body.style.overflow = 'auto';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        // Закрытие модального окна при клике вне его
+        window.addEventListener('click', function(event) {
+            if (event.target === paymentModal) {
+                closeModal();
+            }
+        });
+
+        // Форматирование номера карты
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formatted = value.replace(/(\d{4})/g, '$1 ').trim();
+            e.target.value = formatted.substring(0, 19);
+        });
+
+        // Форматирование даты истечения
+        document.getElementById('expiryDate').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value.substring(0, 5);
+        });
+
+        // Разрешаем только цифры для CVV
+        document.getElementById('cvv').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+        });
+
+        // Обработка формы оплаты
+        paymentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Валидация формы
+            let isValid = true;
+
+            const cardNumber = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+            if (cardNumber.length !== 16) {
+                showError('cardNumberError', 'Номер карты должен содержать 16 цифр');
+                isValid = false;
+            }
+
+            const cardHolder = document.getElementById('cardHolder').value.trim();
+            if (cardHolder.length < 3) {
+                showError('cardHolderError', 'Введите имя владельца карты');
+                isValid = false;
+            }
+
+            const expiryDate = document.getElementById('expiryDate').value;
+            if (!expiryDate.match(/^\d{2}\/\d{2}$/)) {
+                showError('expiryDateError', 'Введите срок действия в формате ММ/ГГ');
+                isValid = false;
+            }
+
+            const cvv = document.getElementById('cvv').value;
+            if (!cvv.match(/^\d{3}$/)) {
+                showError('cvvError', 'CVV должен содержать 3 цифры');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Показываем индикатор загрузки
+            paymentInfo.style.display = 'none';
+            paymentLoading.style.display = 'block';
+
+            // Отправляем AJAX запрос на сервер
+            const csrfToken = getCookie('csrftoken');
+
+            fetch('{% url "buy_abonement" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    abonement_id: currentAbonement.id,
+                    card_number: cardNumber,
+                    card_holder: cardHolder,
+                    expiry_date: expiryDate,
+                    cvv: cvv
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Ошибка сети');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Показываем сообщение об успехе
+                    paymentLoading.style.display = 'none';
+                    document.getElementById('receiptNumber').textContent = data.receipt_num;
+                    paymentSuccess.style.display = 'block';
+
+                    // Скрываем кнопки действий
+                    document.querySelector('.form-actions').style.display = 'none';
+
+                    // Через 3 секунды закрываем модальное окно и обновляем страницу
+                    setTimeout(() => {
+                        closeModal();
+                        location.reload();
+                    }, 3000);
+                } else {
+                    // Показываем ошибку
+                    paymentLoading.style.display = 'none';
+                    paymentInfo.style.display = 'block';
+                    alert('Ошибка: ' + data.error);
+                }
+            })
+            .catch(error => {
+                paymentLoading.style.display = 'none';
+                paymentInfo.style.display = 'block';
+                alert('Произошла ошибка при обработке платежа. Пожалуйста, попробуйте еще раз.');
+                console.error('Error:', error);
+            });
+        });
+
+        // Вспомогательные функции
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    });
+</script>
+{% endblock %}

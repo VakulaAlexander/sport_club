@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Force Fight Club - Бокс, Реслинг, Карате</title>
+    <link rel="stylesheet" href="{% static 'main/css/style_main.css' %}">
+    <style>
+        /* Переопределяем фон для hero секции */
+        .hero {
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('{% static "main/img/club.jpg" %}') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+        }
+
+        /* Дополнительные стили для улучшения отображения */
+        .hero-content {
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-content p {
+            font-size: 1.8rem;
+            font-weight: 300;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.8rem;
+                letter-spacing: 2px;
+            }
+
+            .hero-content p {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-content h1 {
+                font-size: 2.2rem;
+                letter-spacing: 1px;
+            }
+
+            .hero-content p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h2>FORCE FIGHT CLUB</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li><a href="{% url 'groups' %}">Группы</a></li>
+                <li><a href="{% url 'trainers' %}">Тренеры</a></li>
+                <li><a href="{% url 'abonements' %}">Абонементы</a></li>
+                <li><a href="{% url 'news' %}">Новости</a></li>
+                <li><a href="{% url 'contacts' %}">Контакты</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'profile' %}" class="active"><i class="fas fa-user"></i> Профиль</a></li>
+                <li><a href="{% url 'logout' %}" style="color: #ff3333;"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+                {% else %}
+                <li><a href="{% url 'login' %}" class="active"><i class="fas fa-sign-in-alt"></i> Вход</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>FORCE FIGHT CLUB</h1>
+                <p>Сила. Дух. Победа.</p>
+            </div>
+        </section>
+
+        <section class="about">
+            <h2>Наша история</h2>
+            <p>Основанный в 2005 году, Force Fight Club вырос из маленького подвального зала в ведущий центр единоборств города.
+            За эти годы мы подготовили более 50 чемпионов региональных и национальных турниров.
+            Наша философия - не просто обучение бою, но воспитание сильного характера и дисциплины.</p>
+        </section>
+
+        <section class="sports">
+            <div class="sport-card">
+                <h3>Бокс</h3>
+                <p>Классический английский бокс с акцентом на технику и тактику.
+                Под руководством опытных тренеров вы освоите искусство ударной техники,
+                работу ног и защитные действия. Идеально для развития скорости, реакции и выносливости.</p>
+            </div>
+
+            <div class="sport-card">
+                <h3>Реслинг</h3>
+                <p>Современная борцовская подготовка, сочетающая элементы классической и вольной борьбы.
+                Научитесь контролировать соперника, проводить броски и болевые приемы.
+                Развивает функциональную силу, ловкость и координацию.</p>
+            </div>
+
+            <div class="sport-card">
+                <h3>Карате</h3>
+                <p>Традиционное карате стиля Шотокан с глубоким изучением ката и кумите.
+                Погрузитесь в философию восточных единоборств, развивайте гибкость,
+                концентрацию и духовную гармонию вместе с сертифицированными инструкторами.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Force Fight Club. Все права защищены.</p>
+    </footer>
+</body>
+</html>

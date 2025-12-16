@@ -1,0 +1,1247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Force Fight Club - Мой профиль</title>
+    <link rel="stylesheet" href="{% static 'main/css/style_main.css' %}">
+    <style>
+        /* Герой-секция для профиля */
+        .hero.profile-hero {
+            height: 50vh;
+            background: linear-gradient(#1a1a1a 0%, #777777 50%, #878787 100%),
+                        url('{% static "main/img/profile-banner.jpg" %}') center/cover no-repeat;
+            position: relative;
+        }
+
+        /* Аватар пользователя */
+        .user-avatar {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            border: 5px solid #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Основная секция профиля */
+        .profile-section {
+            background: linear-gradient(#878787 0%, #777777 30%, #1a1a1a 100%);
+            padding: 6rem 10% 3rem;
+            color: white;
+            min-height: 50vh;
+        }
+
+        .profile-section h2 {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+            margin-bottom: 3rem;
+            color: white;
+            font-size: 2.5rem;
+            margin-top: 2rem;
+        }
+
+        .profile-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #cc0000, transparent);
+        }
+
+        /* Контейнер профиля */
+        .profile-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Карточка информации пользователя */
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+            position: relative;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: rgba(204, 0, 0, 0.4);
+        }
+
+        .info-card:nth-child(1) { animation-delay: 0.1s; }
+        .info-card:nth-child(2) { animation-delay: 0.2s; }
+
+        /* Кнопка редактирования в карточке */
+        .card-edit-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .card-edit-btn:hover {
+            background: rgba(204, 0, 0, 0.5);
+            border-color: #cc0000;
+            transform: rotate(15deg);
+        }
+
+        .info-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(204, 0, 0, 0.3);
+        }
+
+        .info-card h3 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-right: 50px;
+        }
+
+        /* Детали пользователя */
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-icon {
+            color: #cc0000;
+            font-size: 1.2rem;
+            margin-top: 0.2rem;
+            min-width: 25px;
+        }
+
+        .detail-content {
+            flex: 1;
+        }
+
+        .detail-label {
+            color: #ff9999;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: linear-gradient(#1a1a1a, #2a2a2a);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            padding: 1.5rem 2rem;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #ff9999;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #cc0000;
+            box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Табы в модальном окне */
+        .modal-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-tab {
+            flex: 1;
+            padding: 0.8rem;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .modal-tab.active {
+            color: white;
+            border-bottom-color: #cc0000;
+        }
+
+        .modal-tab:hover:not(.active) {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Сообщения */
+        .messages-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+
+        .alert {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .alert-error {
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .alert-warning {
+            border-left-color: #ffc107;
+            background: rgba(255, 193, 7, 0.1);
+        }
+
+        .alert-info {
+            border-left-color: #17a2b8;
+            background: rgba(23, 162, 184, 0.1);
+        }
+
+        /* Секция абонемента */
+        .abonement-section {
+            margin-top: 3rem;
+        }
+
+        /* Карточка абонемента в профиле */
+        .abonement-card-profile {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 0.6s ease-out;
+            animation-delay: 0.3s;
+            animation-fill-mode: both;
+        }
+
+        .abonement-header {
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+
+        .abonement-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .abonement-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .abonement-content {
+            padding: 2rem;
+        }
+
+        .abonement-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .abonement-detail {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1.2rem;
+        }
+
+        .abonement-detail h4 {
+            color: #ff9999;
+            margin: 0 0 0.8rem 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .abonement-detail p {
+            color: white;
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .abonement-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .abonement-price {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+        }
+
+        .abonement-date {
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+
+        /* Сообщение об отсутствии абонемента */
+        .no-abonement {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .no-abonement-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .no-abonement h3 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .no-abonement p {
+            color: #cccccc;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-buy {
+            display: inline-block;
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-buy:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(204, 0, 0, 0.3);
+            color: white;
+        }
+
+        /* Действия пользователя */
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .action-btn:hover {
+            background: rgba(204, 0, 0, 0.2);
+            border-color: #cc0000;
+            transform: translateY(-3px);
+        }
+
+        /* Анимация */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .profile-section {
+                padding: 5rem 5% 3rem;
+            }
+
+            .user-avatar {
+                width: 120px;
+                height: 120px;
+                font-size: 3rem;
+                bottom: -40px;
+            }
+
+            .info-card {
+                padding: 1.5rem;
+            }
+
+            .abonement-details {
+                grid-template-columns: 1fr;
+            }
+
+            .abonement-meta {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .modal {
+                width: 95%;
+                max-height: 95vh;
+            }
+
+            .messages-container {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-section {
+                padding: 4rem 3% 2rem;
+            }
+
+            .user-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+                bottom: -30px;
+            }
+
+            .profile-section h2 {
+                font-size: 2rem;
+            }
+
+            .action-btn {
+                min-width: 100%;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .modal-tabs {
+                flex-direction: column;
+            }
+
+            .modal-tab {
+                width: 100%;
+            }
+        }
+    </style>
+    <!-- Подключение иконок Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Контейнер для сообщений -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                {% if message.tags == 'success' %}
+                <i class="fas fa-check-circle"></i>
+                {% elif message.tags == 'error' %}
+                <i class="fas fa-exclamation-circle"></i>
+                {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle"></i>
+                {% elif message.tags == 'info' %}
+                <i class="fas fa-info-circle"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Модальное окно редактирования профиля -->
+    <div id="editModalOverlay" class="modal-overlay"></div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-header">
+            <h3>Редактирование профиля</h3>
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Вкладки -->
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="profile-tab">
+                    <i class="fas fa-user"></i> Основные данные
+                </button>
+                <button class="modal-tab" data-tab="password-tab">
+                    <i class="fas fa-lock"></i> Смена пароля
+                </button>
+            </div>
+
+            <!-- Вкладка основных данных -->
+            <form method="POST" class="tab-content active" id="profile-tab">
+                {% csrf_token %}
+                <input type="hidden" name="update_profile" value="true">
+
+                <div class="form-group">
+                    <label class="form-label" for="id_username">Логин</label>
+                    <input type="text"
+                           id="id_username"
+                           name="username"
+                           class="form-input"
+                           value="{{ user.username }}"
+                           required
+                           placeholder="Введите логин">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_first_name">Имя</label>
+                    <input type="text"
+                           id="id_first_name"
+                           name="first_name"
+                           class="form-input"
+                           value="{{ user.first_name }}"
+                           placeholder="Введите имя">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_last_name">Фамилия</label>
+                    <input type="text"
+                           id="id_last_name"
+                           name="last_name"
+                           class="form-input"
+                           value="{{ user.last_name }}"
+                           placeholder="Введите фамилию">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_email">Email</label>
+                    <input type="email"
+                           id="id_email"
+                           name="email"
+                           class="form-input"
+                           value="{{ user.email }}"
+                           required
+                           placeholder="Введите email">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelProfile">Отмена</button>
+                    <button type="submit" class="btn-save">Сохранить изменения</button>
+                </div>
+            </form>
+
+            <!-- Вкладка смены пароля -->
+            <form method="POST" class="tab-content" id="password-tab">
+                {% csrf_token %}
+                <input type="hidden" name="change_password" value="true">
+
+                <div class="form-group">
+                    <label class="form-label" for="id_old_password">Текущий пароль</label>
+                    <input type="password"
+                           id="id_old_password"
+                           name="old_password"
+                           class="form-input"
+                           required
+                           placeholder="Введите текущий пароль">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_new_password1">Новый пароль</label>
+                    <input type="password"
+                           id="id_new_password1"
+                           name="new_password1"
+                           class="form-input"
+                           required
+                           placeholder="Введите новый пароль">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_new_password2">Подтверждение пароля</label>
+                    <input type="password"
+                           id="id_new_password2"
+                           name="new_password2"
+                           class="form-input"
+                           required
+                           placeholder="Повторите новый пароль">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelPassword">Отмена</button>
+                    <button type="submit" class="btn-save">Изменить пароль</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h2>FORCE FIGHT CLUB</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li><a href="{% url 'groups' %}">Группы</a></li>
+                <li><a href="{% url 'trainers' %}">Тренеры</a></li>
+                <li><a href="{% url 'abonements' %}">Абонементы</a></li>
+                <li><a href="{% url 'news' %}">Новости</a></li>
+                <li><a href="{% url 'contacts' %}">Контакты</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'profile' %}" class="active"><i class="fas fa-user"></i> Профиль</a></li>
+                <li><a href="{% url 'logout' %}" style="color: #ff3333;"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+                {% else %}
+                <li><a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Вход</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+
+        <section class="profile-section">
+            <div class="hero-content">
+                <h1>Добро пожаловать, {{ user.first_name }}!</h1>
+            </div>
+
+            <h2>Личная информация</h2>
+
+            <div class="profile-container">
+                <!-- Основная информация -->
+                <div class="info-card">
+                    <div class="card-edit-btn" id="editProfileBtn" title="Редактировать профиль">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="info-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h3>Основные данные</h3>
+                    <div class="user-details">
+                        <div class="detail-item">
+                            <i class="fas fa-user detail-icon"></i>
+                            <div class="detail-content">
+                                <div class="detail-label">Имя пользователя</div>
+                                <div class="detail-value">{{ user.username }}</div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-user-tag detail-icon"></i>
+                            <div class="detail-content">
+                                <div class="detail-label">Полное имя</div>
+                                <div class="detail-value">
+                                    {% if user.first_name and user.last_name %}
+                                        {{ user.first_name }} {{ user.last_name }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-envelope detail-icon"></i>
+                            <div class="detail-content">
+                                <div class="detail-label">Электронная почта</div>
+                                <div class="detail-value">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Статистика -->
+                <div class="info-card">
+                    <div class="card-edit-btn" id="editPasswordBtn" title="Изменить пароль">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="info-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Статистика</h3>
+                    <div class="user-details">
+                        <div class="detail-item">
+                            <i class="fas fa-ticket-alt detail-icon"></i>
+                            <div class="detail-content">
+                                <div class="detail-label">Активный абонемент</div>
+                                <div class="detail-value">
+                                    {% if active_abonement %}
+                                        <span style="color: #28a745;"><i class="fas fa-check-circle"></i> Есть</span>
+                                    {% else %}
+                                        <span style="color: #dc3545;"><i class="fas fa-times-circle"></i> Отсутствует</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-check detail-icon"></i>
+                            <div class="detail-content">
+                                <div class="detail-label">Статус аккаунта</div>
+                                <div class="detail-value">
+                                    <span style="color: #28a745;"><i class="fas fa-check-circle"></i> Активен</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-alt detail-icon"></i>
+                            <div class="detail-content">
+                                <div class="detail-label">Дата регистрации</div>
+                                <div class="detail-value">{{ user.date_joined|date:"d.m.Y" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Действия пользователя -->
+            <div class="user-actions">
+                <a href="{% url 'abonements' %}" class="action-btn">
+                    <i class="fas fa-ticket-alt"></i> Купить абонемент
+                </a>
+                <a href="{% url 'groups' %}" class="action-btn">
+                    <i class="fas fa-users"></i> Посмотреть группы
+                </a>
+                <button class="action-btn" id="editProfileMainBtn">
+                    <i class="fas fa-edit"></i> Редактировать профиль
+                </button>
+            </div>
+
+            <!-- Секция абонемента -->
+            <div class="abonement-section">
+                <h2>Мой абонемент</h2>
+
+                {% if active_abonement %}
+                    {% with group_info=active_abonement.get_group_info %}
+                    <div class="abonement-card-profile">
+                        <div class="abonement-header">
+                            <h3>
+                                <i class="fas fa-ticket-alt"></i>
+                                {{ active_abonement.get_pricelist_name }}
+                            </h3>
+                            <div class="abonement-status">
+                                {% if active_abonement.is_active %}
+                                    <i class="fas fa-check-circle"></i> Активен
+                                {% else %}
+                                    <i class="fas fa-times-circle"></i> Не активен
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="abonement-content">
+                            <div class="abonement-details">
+                                <div class="abonement-detail">
+                                    <h4><i class="fas fa-users"></i> Группа</h4>
+                                    <p>{{ active_abonement.idGroup.groupName }}</p>
+                                </div>
+
+                                <div class="abonement-detail">
+                                    <h4><i class="fas fa-user-tie"></i> Тренер</h4>
+                                    <p>{{ group_info.trainer }}</p>
+                                </div>
+
+                                <div class="abonement-detail">
+                                    <h4><i class="fas fa-dumbbell"></i> Вид спорта</h4>
+                                    <p>{{ group_info.sport }}</p>
+                                </div>
+
+                                <div class="abonement-detail">
+                                    <h4><i class="fas fa-calendar-alt"></i> Расписание</h4>
+                                    <p>{{ group_info.schedule }}</p>
+                                </div>
+
+                                {% if active_abonement.idPricelist.idDuration.duration %}
+                                <div class="abonement-detail">
+                                    <h4><i class="fas fa-clock"></i> Срок действия</h4>
+                                    <p>{{ active_abonement.idPricelist.idDuration.duration }}</p>
+                                </div>
+                                {% endif %}
+
+                                <div class="abonement-detail">
+                                    <h4><i class="fas fa-building"></i> Зал</h4>
+                                    <p>{{ group_info.gym }}</p>
+                                </div>
+                            </div>
+
+                            <div class="abonement-meta">
+                                {% if active_abonement.idPricelist.Price %}
+                                <div class="abonement-price">
+                                    <i class="fas fa-tag"></i> {{ active_abonement.idPricelist.Price }} ₽
+                                </div>
+                                {% endif %}
+
+                                <div class="abonement-date">
+                                    <i class="fas fa-calendar"></i>
+                                    Приобретен: {{ active_abonement.buyDate|date:"d.m.Y" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                {% else %}
+                    <div class="no-abonement">
+                        <div class="no-abonement-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <h3>У вас нет активного абонемента</h3>
+                        <p>Приобретите абонемент, чтобы начать тренировки в нашем клубе. Выберите подходящую группу и тарифный план для занятий.</p>
+                        <a href="{% url 'abonements' %}" class="btn-buy">
+                            <i class="fas fa-shopping-cart"></i> Выбрать абонемент
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Force Fight Club. Все права защищены.</p>
+    </footer>
+
+    <script>
+        // Основные функции для работы модального окна
+        function openModal(tab = 'profile-tab') {
+            const overlay = document.getElementById('editModalOverlay');
+            const modal = document.getElementById('editModal');
+
+            overlay.classList.add('active');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // Открываем нужную вкладку
+            openTab(tab);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('editModalOverlay');
+            const modal = document.getElementById('editModal');
+
+            overlay.classList.remove('active');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+
+            // Очищаем поля пароля
+            document.getElementById('id_old_password').value = '';
+            document.getElementById('id_new_password1').value = '';
+            document.getElementById('id_new_password2').value = '';
+        }
+
+        function openTab(tabName) {
+            // Скрываем все вкладки
+            const tabContents = document.querySelectorAll('.tab-content');
+            const tabButtons = document.querySelectorAll('.modal-tab');
+
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Показываем выбранную вкладку
+            const selectedTab = document.getElementById(tabName);
+            const selectedButton = Array.from(tabButtons).find(
+                button => button.getAttribute('data-tab') === tabName
+            );
+
+            if (selectedTab && selectedButton) {
+                selectedTab.classList.add('active');
+                selectedButton.classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Анимация появления элементов
+            const observerOptions = {
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = "1";
+                        entry.target.style.transform = "translateY(0)";
+                    }
+                });
+            }, observerOptions);
+
+            // Наблюдаем за карточками
+            const cards = document.querySelectorAll('.info-card, .abonement-card-profile, .no-abonement');
+            cards.forEach(card => {
+                card.style.opacity = "0";
+                card.style.transform = "translateY(20px)";
+                card.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+                observer.observe(card);
+            });
+
+            // Эффект при наведении на кнопки действий
+            const actionBtns = document.querySelectorAll('.action-btn');
+            actionBtns.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Автоматическое скрытие сообщений через 5 секунд
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100%)';
+                    alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 500);
+                });
+            }, 5000);
+
+            // Проверка совпадения паролей
+            const passwordForm = document.getElementById('password-tab');
+            if (passwordForm) {
+                passwordForm.addEventListener('submit', function(event) {
+                    const newPassword1 = document.getElementById('id_new_password1').value;
+                    const newPassword2 = document.getElementById('id_new_password2').value;
+
+                    if (newPassword1 !== newPassword2) {
+                        event.preventDefault();
+                        alert('Пароли не совпадают! Пожалуйста, введите одинаковые пароли.');
+                        document.getElementById('id_new_password2').focus();
+                    }
+                });
+            }
+
+            // Назначаем обработчики для кнопок редактирования
+            document.getElementById('editProfileBtn').addEventListener('click', function() {
+                openModal('profile-tab');
+            });
+
+            document.getElementById('editPasswordBtn').addEventListener('click', function() {
+                openModal('password-tab');
+            });
+
+            document.getElementById('editProfileMainBtn').addEventListener('click', function() {
+                openModal('profile-tab');
+            });
+
+            // Назначаем обработчики для вкладок
+            document.querySelectorAll('.modal-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    openTab(tabName);
+                });
+            });
+
+            // Назначаем обработчики для закрытия модального окна
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+            document.getElementById('editModalOverlay').addEventListener('click', closeModal);
+            document.getElementById('cancelProfile').addEventListener('click', closeModal);
+            document.getElementById('cancelPassword').addEventListener('click', closeModal);
+
+            // Закрытие модального окна при нажатии Escape
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            // Закрытие сообщений по клику
+            document.addEventListener('click', function(event) {
+                if (event.target.closest('.alert')) {
+                    const alert = event.target.closest('.alert');
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100%)';
+                    alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 500);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

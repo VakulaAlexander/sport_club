@@ -1,0 +1,171 @@
+{% extends 'main/template_pages.html' %}
+{% load static %}
+
+{% block title %}Force Fight Club - Тренеры{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Уникальные стили для страницы тренеров */
+    .hero.trainers-hero {
+        height: 60vh;
+        background: linear-gradient(#1a1a1a 0%, #777777 50%, #878787 100%),
+                    url('{% static "main/img/trainers-banner.jpg" %}') center/cover no-repeat;
+    }
+
+    .trainers-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    .trainer-card {
+        animation: fadeInUp 0.5s ease-out;
+        animation-fill-mode: both;
+    }
+
+    .trainer-card:nth-child(1) { animation-delay: 0.1s; }
+    .trainer-card:nth-child(2) { animation-delay: 0.2s; }
+    .trainer-card:nth-child(3) { animation-delay: 0.3s; }
+    .trainer-card:nth-child(4) { animation-delay: 0.4s; }
+    .trainer-card:nth-child(5) { animation-delay: 0.5s; }
+    .trainer-card:nth-child(6) { animation-delay: 0.6s; }
+
+    /* Стиль для фотографии тренера */
+    .trainer-photo {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        border: 4px solid white;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .trainer-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .description-item {
+        padding: 1rem 0;
+        border-top: 2px solid #f0f0f0;
+        margin-top: 0.5rem;
+    }
+
+    .description-text {
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: #555;
+    }
+
+    @media (max-width: 480px) {
+        .trainer-photo {
+            width: 120px;
+            height: 120px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero_section %}
+<section class="hero trainers-hero">
+    <div class="hero-content">
+        <h1>НАШИ ТРЕНЕРЫ</h1>
+        <p>Профессионалы с большим опытом</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_title %}
+<h2>Команда тренеров</h2>
+{% endblock %}
+
+{% block page_description %}
+<p>В Force Fight Club работают сертифицированные тренеры с многолетним опытом преподавания и спортивными достижениями. Каждый тренер специализируется на определенных видах единоборств и имеет индивидуальный подход к ученикам.</p>
+{% endblock %}
+
+{% block results_counter %}
+{% if trainers_info %}
+    <div class="results-counter">
+        <i class="fas fa-users"></i> Найдено тренеров: {{ trainers_info|length }}
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block search_button_text %}Найти тренера{% endblock %}
+
+{% block filter_tags %}
+{% with request.GET as params %}
+    {% if params.search or params.sport %}
+        <div class="filter-tags">
+            {% if params.search %}
+                <div class="filter-tag">
+                    <i class="fas fa-search"></i> Поиск: "{{ params.search }}"
+                    <a href="?{% if params.sport %}sport={{ params.sport }}{% endif %}" class="remove" title="Убрать фильтр">×</a>
+                </div>
+            {% endif %}
+            {% if params.sport %}
+                <div class="filter-tag">
+                    <i class="fas fa-dumbbell"></i> Вид спорта: выбран
+                    <a href="?{% if params.search %}search={{ params.search }}{% endif %}" class="remove" title="Убрать фильтр">×</a>
+                </div>
+            {% endif %}
+            {% if params.search or params.sport %}
+                <div class="filter-tag">
+                    <a href="{% url 'trainers' %}" style="color: white; text-decoration: none;">
+                        <i class="fas fa-times"></i> Сбросить все
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block cards_container %}
+<div class="cards-container trainers-container">
+    {% for tr_i in trainers_info %}
+        <div class="card trainer-card">
+            <div class="card-header">
+                {% if tr_i.photo %}
+                <div class="trainer-photo">
+                    <img src="{{ tr_i.photo.url }}" alt="{{ tr_i.get_trainer_name }}">
+                </div>
+                {% endif %}
+                <h3>{{ tr_i.get_trainer_name }}</h3>
+            </div>
+            <div class="card-info">
+                <div class="card-details">
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-dumbbell"></i> Вид спорта:</span>
+                        <span class="detail-value">{{ tr_i.get_sport }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-briefcase"></i> Стаж работы:</span>
+                        <span class="detail-value">{{ tr_i.work_experience }} лет</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-phone"></i> Контакты:</span>
+                        <span class="detail-value">{{ tr_i.phone_num }}</span>
+                        <span class="detail-value">{{ tr_i.get_trainer_mail }}</span>
+                    </div>
+                    {% if tr_i.info %}
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-info-circle"></i> О тренере:</span>
+                        <span class="detail-value">{{ tr_i.info|linebreaksbr }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-results">
+            <i class="fas fa-search fa-3x"></i>
+            <p>По вашему запросу тренеры не найдены</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">Попробуйте изменить параметры фильтра</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

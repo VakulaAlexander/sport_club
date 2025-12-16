@@ -1,0 +1,137 @@
+{% extends 'main/template_pages.html' %}
+{% load static %}
+
+{% block title %}Force Fight Club - Группы и участники{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Уникальные стили для страницы групп */
+    .hero.groups-hero {
+        height: 60vh;
+        background: linear-gradient(#1a1a1a 0%, #777777 50%, #878787 100%),
+                    url('{% static "main/img/group-banner.jpg" %}') center/cover no-repeat;
+    }
+
+    .groups-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    .group-card {
+        animation: fadeInUp 0.5s ease-out;
+        animation-fill-mode: both;
+    }
+
+    .group-card:nth-child(1) { animation-delay: 0.1s; }
+    .group-card:nth-child(2) { animation-delay: 0.2s; }
+    .group-card:nth-child(3) { animation-delay: 0.3s; }
+    .group-card:nth-child(4) { animation-delay: 0.4s; }
+    .group-card:nth-child(5) { animation-delay: 0.5s; }
+
+    .recruitment-open {
+        color: #28a745;
+    }
+
+    .recruitment-closed {
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block hero_section %}
+<section class="hero groups-hero">
+    <div class="hero-content">
+        <h1>НАШИ ГРУППЫ</h1>
+        <p>Профессиональные тренировки для каждого уровня</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_title %}
+<h2>Тренировочные группы</h2>
+{% endblock %}
+
+{% block page_description %}
+<p>В Force Fight Club мы формируем группы по уровням подготовки и видам спорта, чтобы каждый спортсмен мог прогрессировать в комфортной среде. Все группы ведут сертифицированные тренеры с многолетним опытом.</p>
+{% endblock %}
+
+{% block results_counter %}
+{% if groups %}
+    <div class="results-counter">
+        <i class="fas fa-search"></i> Найдено групп: {{ groups|length }}
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block search_button_text %}Поиск{% endblock %}
+
+{% block filter_tags %}
+{% with request.GET as params %}
+    {% if params %}
+        <div class="filter-tags">
+            {% if params %}
+                <div class="filter-tag">
+                    <a href="{% url 'groups' %}" style="color: white; text-decoration: none;">
+                        <i class="fas fa-times"></i> Сбросить все
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block cards_container %}
+<div class="cards-container groups-container">
+    {% for gr in groups %}
+        <div class="card group-card">
+            <div class="card-header">
+                <h3>{{ gr.groupName }}</h3>
+                <p><i class="fas fa-user-tie"></i> {{ gr.idTrainer.first_name }} {{ gr.idTrainer.last_name }}</p>
+            </div>
+            <div class="card-info">
+                <div class="card-details">
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-chart-line"></i> Уровень подготовки:</span>
+                        <span class="detail-value">{{ gr.idGroupLevel }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-calendar-alt"></i> Расписание:</span>
+                        <span class="detail-value">{{ gr.get_schedule_days }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-dumbbell"></i> Вид спорта:</span>
+                        <span class="detail-value">{{ gr.get_sport_by_trainer }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-users"></i> Количество участников:</span>
+                        <span class="detail-value">{{ gr.get_active_members_count }} человек</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-building"></i> Зал:</span>
+                        <span class="detail-value">{{ gr.get_gym_name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="fas fa-door-open"></i> Набор:</span>
+                        <span class="detail-value">
+                            {% if gr.recruitment %}
+                                <span class="recruitment-open"><i class="fas fa-check-circle"></i> Открыт до {{ gr.max_participants }} человек</span>
+                            {% else %}
+                                <span class="recruitment-closed"><i class="fas fa-times-circle"></i> Закрыт</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-results">
+            <i class="fas fa-search fa-3x"></i>
+            <p>По вашему запросу ничего не найдено</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">Попробуйте изменить параметры фильтра</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
