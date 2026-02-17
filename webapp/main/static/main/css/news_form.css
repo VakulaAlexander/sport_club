@@ -1,0 +1,199 @@
+/* news_form.css - Стили для форм добавления и редактирования новостей */
+
+/* Общие стили для страниц с формами */
+body.news-form-page {
+    background: linear-gradient(#1a1a1a 0%, #777777 50%, #1a1a1a 100%);
+    color: white;
+    min-height: 100vh;
+}
+
+/* Контейнер */
+.news-form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+}
+
+/* Заголовок */
+.news-form-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.news-form-header h1 {
+    color: white;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    display: inline-block;
+}
+
+.news-form-header h1::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, #cc0000, transparent);
+}
+
+.news-form-header p {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Карточка формы */
+.news-form-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 3rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Группы формы */
+.form-group {
+    margin-bottom: 2rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.8rem;
+    color: #ff6666;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.form-control {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    width: 100%;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #cc0000;
+    box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.2);
+}
+
+.form-control::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+textarea.form-control {
+    min-height: 200px;
+    resize: vertical;
+}
+
+/* Кнопки */
+.news-form-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+}
+
+.news-form-btn {
+    padding: 0.8rem 2rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #cc0000 0%, #ff3333 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(204, 0, 0, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Ошибки */
+.form-error {
+    color: #ff6666;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+/* Превью изображения */
+.image-preview {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.preview-image {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Подсказки */
+.help-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .news-form-container {
+        padding: 2rem 1rem;
+    }
+
+    .news-form-card {
+        padding: 2rem;
+    }
+
+    .news-form-header h1 {
+        font-size: 2rem;
+    }
+
+    .news-form-buttons {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .news-form-card {
+        padding: 1.5rem;
+    }
+
+    .news-form-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .news-form-btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}

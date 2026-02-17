@@ -1,0 +1,413 @@
+/* abonements.css - Стили для страницы абонементов */
+
+/* Уникальные стили для страницы абонементов */
+.hero.abonements-hero {
+    height: 60vh;
+    background: linear-gradient(#1a1a1a 0%, #777777 50%, #878787 100%);
+}
+
+.abonements-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    margin-top: 2rem;
+}
+
+.abonement-card {
+    animation: fadeInUp 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.abonement-card:nth-child(1) { animation-delay: 0.1s; }
+.abonement-card:nth-child(2) { animation-delay: 0.2s; }
+.abonement-card:nth-child(3) { animation-delay: 0.3s; }
+.abonement-card:nth-child(4) { animation-delay: 0.4s; }
+.abonement-card:nth-child(5) { animation-delay: 0.5s; }
+.abonement-card:nth-child(6) { animation-delay: 0.6s; }
+
+/* Стили для статуса абонемента */
+.status-active {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.status-inactive {
+    color: #6c757d;
+    font-weight: bold;
+}
+
+.status-available {
+    color: #17a2b8;
+    font-weight: bold;
+}
+
+/* Стиль для цены */
+.price-tag {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    display: inline-block;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+}
+
+/* Бейдж для свободных абонементов */
+.free-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    z-index: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Стили для деталей абонемента */
+.abonement-duration {
+    background: linear-gradient(135deg, #6c757d, #495057);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    display: inline-block;
+    margin-left: 0.5rem;
+}
+
+/* Модальное окно оплаты */
+.payment-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.7);
+}
+
+.payment-modal-content {
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 15px;
+    width: 80%;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 1px solid #4a6572;
+    animation: modalFadeIn 0.3s;
+    color: #ecf0f1;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.payment-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #3498db;
+}
+
+.payment-modal-header h3 {
+    margin: 0;
+    color: #3498db;
+    font-size: 1.8rem;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.close-modal {
+    background: #e74c3c;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.close-modal:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+}
+
+.payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Исправление цвета надписей в фильтре */
+.about .form-group label {
+    color: white !important;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #bdc3c7;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.form-group input {
+    padding: 14px 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #4a6572;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: all 0.3s;
+    color: #ecf0f1;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.form-group input::placeholder {
+    color: #95a5a6;
+}
+
+.card-details-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 2px solid #4a6572;
+}
+
+.btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-cancel {
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+    color: white;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.btn-cancel:hover {
+    background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+    box-shadow: 0 4px 6px rgba(46, 204, 113, 0.3);
+}
+
+.btn-submit:hover {
+    background: linear-gradient(135deg, #27ae60, #219653);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(46, 204, 113, 0.4);
+}
+
+.payment-loading {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.payment-loading i {
+    font-size: 32px;
+    color: #3498db;
+    margin-bottom: 15px;
+}
+
+.payment-loading p {
+    color: #ecf0f1;
+    font-size: 1.1rem;
+}
+
+.payment-success {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    background: rgba(46, 204, 113, 0.1);
+    border-radius: 10px;
+    margin: 20px 0;
+    border: 2px solid #27ae60;
+}
+
+.payment-success i {
+    font-size: 48px;
+    color: #2ecc71;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.payment-success h3 {
+    color: #2ecc71;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+.payment-success p {
+    color: #ecf0f1;
+    margin-bottom: 10px;
+}
+
+.payment-success strong {
+    color: #2ecc71;
+    font-size: 1.2rem;
+}
+
+.payment-error {
+    color: #e74c3c;
+    font-size: 14px;
+    margin-top: 5px;
+    display: none;
+    font-weight: 500;
+}
+
+#paymentInfo {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    border-left: 4px solid #3498db;
+}
+
+#paymentInfo p {
+    margin: 10px 0;
+    color: #ecf0f1;
+    font-size: 1rem;
+}
+
+#paymentInfo strong {
+    color: #3498db;
+    font-weight: 600;
+}
+
+#paymentInfo span {
+    color: #f1c40f;
+    font-weight: 500;
+}
+
+/* Стили для полей ввода */
+.form-group input {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #5d6d7e;
+    color: #ecf0f1;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+/* Медиа-запросы */
+@media (max-width: 768px) {
+    .abonements-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .payment-modal-content {
+        margin: 10% auto;
+        width: 90%;
+        padding: 20px;
+    }
+
+    .card-details-row {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-modal-header h3 {
+        font-size: 1.5rem;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 576px) {
+    .abonements-container {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-modal-content {
+        margin: 15% auto;
+        width: 95%;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+/* Дополнительные стили для кнопки покупки */
+.buy-btn {
+    background: linear-gradient(135deg, #28a745, #20c997) !important;
+    border: none !important;
+    color: white !important;
+    padding: 8px 16px !important;
+    border-radius: 5px !important;
+    cursor: pointer !important;
+    font-size: 0.9rem !important;
+    transition: all 0.3s !important;
+}
+
+.buy-btn:hover {
+    background: linear-gradient(135deg, #218838, #1e7e34) !important;
+    transform: translateY(-2px) !important;
+}

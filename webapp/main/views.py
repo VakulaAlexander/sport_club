@@ -1,7 +1,7 @@
 from ipaddress import ip_address
 
 from django.contrib.auth import logout, authenticate, login, update_session_auth_hash
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
@@ -12,7 +12,8 @@ from django.shortcuts import render, redirect
 from .models import Group, Trainer_info, News, Abonement
 from .filters import GroupFilter, Trainer_InfoFilter, AbonementFilter
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
-from .forms import CreateUserForm, UserUpdateForm
+from .forms import CreateUserForm, UserUpdateForm, NewsForm
+
 
 import random
 import json
@@ -194,3 +195,42 @@ def buy_abonement(request):
             'success': False,
             'error': str(e)
         })
+
+def is_staff(user):
+    return user.is_staff
+
+@login_required
+@user_passes_test(is_staff)
+def add_news(request):
+    if request.method == 'POST':
+        form = NewsForm(request.POST, request.FILES)
+        if form.is_valid():
+            news = form.save(commit=False)
+            news.author = request.user
+            news.save()
+            return redirect('news')
+    else:
+        form = NewsForm()
+    return render(request, 'main/add_news.html', {'form': form})
+
+@login_required
+@user_passes_test(is_staff)
+def edit_news(request, news_id):
+    news = get_object_or_404(News, id=news_id)
+    if request.method == 'POST':
+        form = NewsForm(request.POST, request.FILES, instance=news)
+        if form.is_valid():
+            form.save()
+            return redirect('news')
+    else:
+        form = NewsForm(instance=news)
+    return render(request, 'main/edit_news.html', {'form': form, 'news': news})
+
+@login_required
+@user_passes_test(is_staff)
+def delete_news(request, news_id):
+    news = get_object_or_404(News, id=news_id)
+    if request.method == 'POST':
+        news.delete()
+        return redirect('news')
+    return render(request, 'main/delete_news.html', {'news': news})

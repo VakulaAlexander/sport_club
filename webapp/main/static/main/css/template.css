@@ -1,0 +1,381 @@
+/* base.css - Общие стили для всех страниц */
+
+/* Серый градиентный фон для секции about */
+.about {
+    background: linear-gradient(#878787 0%, #777777 50%, #1a1a1a 100%);
+    padding: 5rem 10%;
+    color: white;
+}
+
+.about h2, .about p {
+    color: white;
+}
+
+/* Стили для формы фильтра (общие) */
+.filter-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 2rem 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    align-items: end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.form-group label {
+    color: white;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+}
+
+.form-group input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #cc0000;
+    box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.form-group select option {
+    background: #333;
+    color: white;
+    padding: 0.5rem;
+}
+
+/* Стили для кнопки поиска */
+.search-btn-container {
+    grid-column: span 1;
+    display: flex;
+    align-items: flex-end;
+}
+
+.search-btn {
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(204, 0, 0, 0.3);
+}
+
+.search-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+}
+
+.search-btn:hover {
+    background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(204, 0, 0, 0.4);
+}
+
+.search-btn:hover::before {
+    left: 100%;
+}
+
+.search-btn:active {
+    transform: translateY(0);
+}
+
+.search-btn i {
+    margin-right: 8px;
+}
+
+/* Индикатор активного фильтра */
+.filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.filter-tag {
+    background: rgba(204, 0, 0, 0.2);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(204, 0, 0, 0.3);
+}
+
+.filter-tag .remove {
+    cursor: pointer;
+    color: #ff6666;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.filter-tag .remove:hover {
+    color: white;
+}
+
+/* Анимация для формы */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.filter-container {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Счетчик найденных результатов */
+.results-counter {
+    color: white;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    background: rgba(204, 0, 0, 0.2);
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    display: inline-block;
+    border-left: 4px solid #cc0000;
+}
+
+.results-counter i {
+    margin-right: 8px;
+}
+
+/* Контейнер для карточек */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    margin-top: 2rem;
+}
+
+/* Карточка (базовая) */
+.card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #eaeaea;
+    animation: fadeInUp 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #cc0000, #990000);
+    color: white;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.card-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff3333, #ff6666);
+}
+
+.card-header h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.card-info {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+}
+
+.card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.detail-label i {
+    margin-right: 8px;
+    color: #cc0000;
+}
+
+.detail-value {
+    font-weight: bold;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.empty-results {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+    font-style: italic;
+    background: #fff;
+    border-radius: 8px;
+    grid-column: 1 / -1;
+}
+
+.empty-results i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #ccc;
+}
+
+/* Герой-секция */
+.hero.main-hero {
+    height: 60vh;
+    background: linear-gradient(#1a1a1a 0%, #777777 50%, #878787 100%);
+}
+
+/* Эффект для заголовка секции */
+.about h2 {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 10px;
+    margin-bottom: 2rem;
+    color: white;
+}
+
+.about h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #cc0000, transparent);
+}
+
+/* Медиа-запросы для адаптивности */
+@media (max-width: 1200px) {
+    .cards-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .about {
+        padding: 3rem 5%;
+    }
+
+    .cards-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .hero.main-hero {
+        height: 40vh;
+    }
+
+    .card-header h3 {
+        font-size: 1.3rem;
+    }
+
+    .filter-form {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .filter-container {
+        padding: 1.5rem;
+    }
+
+    .search-btn-container {
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .card-details {
+        gap: 0.75rem;
+    }
+
+    .card-header, .card-info {
+        padding: 1rem;
+    }
+
+    .about {
+        padding: 2rem 3%;
+    }
+}

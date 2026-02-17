@@ -81,6 +81,7 @@ class News(models.Model):
     text = models.TextField()
     news_image = models.ImageField(null=True, upload_to='news_images')
     date = models.DateField(null=True, verbose_name="Дата публикации")
+    author = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True)
 
     class Meta:
         verbose_name = "Новость"

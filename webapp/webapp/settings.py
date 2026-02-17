@@ -30,17 +30,6 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'sportclub',
-        'USER': 'root',
-        'PASSWORD': '2256',
-        'HOST': '127.0.0.1',
-        'PORT': '3306'
-    }
-}
-
 # Application definition
 
 INSTALLED_APPS = [
